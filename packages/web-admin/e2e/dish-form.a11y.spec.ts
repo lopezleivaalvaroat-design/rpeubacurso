@@ -1,5 +1,13 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 import { deleteDishes, expectVisibleFocus, focusedName, FORM_URL, LIST_URL, login, RESTAURANT_ID } from './support'
+
+/** Las animaciones (fade-in) falsean el contraste calculado por axe: se desactivan para el escaneo. */
+async function sinAnimaciones(page: Page): Promise<void> {
+  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' })
+}
+
+const ETIQUETAS_WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 test.describe('formulario de platos - accesibilidad', () => {
   let token = ''
@@ -132,5 +140,23 @@ test.describe('formulario de platos - accesibilidad', () => {
     } finally {
       await deleteDishes(page, token, nombre)
     }
+  })
+
+  test('axe no encuentra violaciones WCAG 2.2 AA en el formulario', async ({ page }) => {
+    await sinAnimaciones(page)
+    const limpio = await new AxeBuilder({ page }).include('form').withTags(ETIQUETAS_WCAG).analyze()
+    expect(limpio.violations).toEqual([])
+    // Garantiza que axe analizó de verdad los campos y el contraste (no un escaneo vacío)
+    const reglas = limpio.passes.map(regla => regla.id)
+    expect(reglas).toEqual(expect.arrayContaining(['label', 'color-contrast']))
+  })
+
+  test('axe no encuentra violaciones con los errores de validación visibles', async ({ page }) => {
+    await sinAnimaciones(page)
+    await page.getByRole('button', { name: 'Guardar' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByLabel('Nombre del plato')).toHaveAttribute('aria-invalid', 'true')
+    const conErrores = await new AxeBuilder({ page }).include('form').withTags(ETIQUETAS_WCAG).analyze()
+    expect(conErrores.violations).toEqual([])
   })
 })
