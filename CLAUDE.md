@@ -16,11 +16,13 @@ npm run dev:admin      # web-admin    :4200
 npm run dev:empleados  # web-empleados :4201
 npm run dev:clientes   # web-clientes  :4202
 npm test               # vitest run (solo la API)
+npm run test:e2e       # Playwright (web-admin): accesibilidad del formulario de platos
 ```
 
 - Un solo test: `cd packages/api && npx vitest run src/ruta/Fichero.test.ts` (o `-t "nombre del test"`). Modo watch: `npm run test:watch` en `packages/api`.
 - Build de un frontend: `npm run build -w @resttek/web-admin` (idem `web-empleados`, `web-clientes`).
-- No hay linter configurado. Los frontends no tienen tests.
+- No hay linter configurado. Los frontends no tienen tests unitarios; `web-admin` tiene tests E2E con Playwright en `packages/web-admin/e2e/` (`npm run test:e2e`; arrancan la API y el admin si no están levantados y necesitan el seed). Si no hay navegador de Playwright descargado: `CHROME_PATH=/bin/google-chrome npm run test:e2e`.
+- Vídeo de aceptación del formulario de platos solo con teclado: `npm run test:e2e:video -w @resttek/web-admin` (regenera `docs/accesibilidad/formulario-platos-teclado.webm`).
 - Credenciales de prueba tras el seed: la contraseña es el propio email (`admin@resttek.com`, `gerente1@resttek.com`, `cocinero1@resttek.com`, `camarero1@resttek.com`, `cliente1@resttek.com`, ...).
 - `scripts/seed-issues.sh` crea issues en GitHub desde `scripts/issues.json` (usa `gh`; probar siempre con `--dry-run`; publica en GitHub si no).
 

@@ -392,3 +392,15 @@ El sistema de diseño es **dark mode** e incluye:
 > | `web-empleados/src/styles.css` | copia con 46 líneas propias añadidas |
 >
 > En la práctica hay **cuatro copias del design system** y el fichero de `web-shared` es código muerto. Al tocar un estilo común hay que replicarlo en las tres apps, o se desincronizan.
+
+---
+
+## Accesibilidad
+
+El formulario de platos de `web-admin` cumple WCAG 2.2 AA y sirve de modelo para el resto de formularios:
+
+- Usar controles nativos (`<form>`, `<button>`, `<a>`, `<label for>`, `<fieldset>/<legend>`), nunca `div` con `(click)`.
+- El foco visible se define en el CSS del componente (`:focus-visible`), porque `base.css`/`styles.css` aplican `outline: none` a los botones.
+- Errores de validación asociados al campo con `aria-describedby` y `aria-invalid`, con el foco en el primer error; los errores de la API se anuncian con `role="alert"`.
+- Los botones de solo icono llevan `aria-label` y al menos 24×24 px; los cambios dinámicos se anuncian con `aria-live` y, si el control pulsado desaparece, el foco se devuelve a un elemento lógico.
+- Los tests están en `packages/web-admin/e2e/` (Playwright + `axe`); el vídeo de aceptación en `docs/accesibilidad/`.

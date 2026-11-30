@@ -161,6 +161,17 @@ npm test
 cd packages/api && npm run test:watch
 ```
 
+### Tests E2E de accesibilidad (web-admin)
+
+Los tests de [Playwright](https://playwright.dev) comprueban que el formulario de platos cumple WCAG 2.2 AA (teclado, foco visible, etiquetas, errores y escaneo `axe`). Necesitan los datos del seed; levantan la API y el admin si no están en marcha:
+
+```bash
+npm run test:e2e                                   # tests de accesibilidad
+npm run test:e2e:video -w @resttek/web-admin       # regenera el vídeo docs/accesibilidad/formulario-platos-teclado.webm
+```
+
+Si no tienes el navegador de Playwright, usa el Chrome del sistema: `CHROME_PATH=/bin/google-chrome npm run test:e2e`.
+
 ---
 
 ## Problemas Comunes
