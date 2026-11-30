@@ -70,4 +70,23 @@ test.describe('formulario de platos - accesibilidad', () => {
     await expect(alerta).toHaveText('Fallo simulado')
     await expect(alerta).toBeFocused()
   })
+
+  test('añadir y quitar un ingrediente con el teclado', async ({ page }) => {
+    await page.getByLabel('Ingrediente', { exact: true }).focus()
+    await page.keyboard.type('T') // selecciona "Tomate (kg)"
+    await page.getByLabel('Cantidad').fill('2')
+    await page.getByRole('button', { name: 'Añadir ingrediente' }).focus()
+    await page.keyboard.press('Enter')
+
+    await expect(page.getByRole('status')).toHaveText('Tomate (kg) añadido.')
+    const quitar = page.getByRole('button', { name: 'Quitar Tomate (kg)' })
+    const caja = await quitar.boundingBox()
+    expect(caja!.width).toBeGreaterThanOrEqual(24)
+    expect(caja!.height).toBeGreaterThanOrEqual(24)
+
+    await quitar.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('status')).toHaveText('Tomate (kg) quitado.')
+    await expect(page.getByLabel('Ingrediente', { exact: true })).toBeFocused()
+  })
 })

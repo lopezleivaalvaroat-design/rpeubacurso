@@ -28,6 +28,7 @@ export class DishFormComponent implements OnInit {
   loading = signal(false)
   error = signal<string | null>(null)
   submitted = false
+  liveMessage = signal('')
   private readonly errorAlert = viewChild<ElementRef<HTMLElement>>('errorAlert')
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
@@ -118,12 +119,16 @@ export class DishFormComponent implements OnInit {
       ...this.form.ingredients,
       { ingredientId: this.newIngredientId, quantity: this.newIngredientQty }
     ]
+    this.liveMessage.set(`${this.getIngredientName(this.newIngredientId)} añadido.`)
     this.newIngredientId = ''
     this.newIngredientQty = 1
   }
 
   removeIngredient(ingredientId: string): void {
+    this.liveMessage.set(`${this.getIngredientName(ingredientId)} quitado.`)
     this.form.ingredients = this.form.ingredients.filter(i => i.ingredientId !== ingredientId)
+    // El botón pulsado desaparece: se devuelve el foco al selector (WCAG 2.4.3)
+    setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('#new-ingredient')?.focus())
   }
 
   getIngredientName(ingredientId: string): string {
