@@ -42,4 +42,17 @@ test.describe('formulario de platos - accesibilidad', () => {
       await expectVisibleFocus(page)
     }
   })
+
+  test('guardar con datos incorrectos muestra los errores y enfoca el primero', async ({ page }) => {
+    await page.getByLabel('Precio (€)').fill('-5')
+    await page.getByRole('button', { name: 'Guardar' }).focus()
+    await page.keyboard.press('Enter')
+
+    const nombre = page.getByLabel('Nombre del plato')
+    await expect(nombre).toBeFocused()
+    await expect(nombre).toHaveAttribute('aria-invalid', 'true')
+    await expect(nombre).toHaveAccessibleDescription('El nombre del plato es obligatorio.')
+    await expect(page.getByLabel('Precio (€)')).toHaveAccessibleDescription('Introduce un precio válido (0 o superior).')
+    await expect(page).toHaveURL(/dishes\/new$/)
+  })
 })

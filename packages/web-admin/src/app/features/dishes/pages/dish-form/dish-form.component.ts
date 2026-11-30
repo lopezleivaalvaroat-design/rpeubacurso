@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core'
+import { Component, ElementRef, inject, OnInit, signal } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -27,6 +27,8 @@ export class DishFormComponent implements OnInit {
   restaurantId: string = ''
   loading = signal(false)
   error = signal<string | null>(null)
+  submitted = false
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
   categories: DishCategory[] = ['entrante', 'principal', 'postre', 'bebida']
 
@@ -48,6 +50,18 @@ export class DishFormComponent implements OnInit {
 
   get listUrl(): string {
     return `/restaurants/${this.restaurantId}/dishes`
+  }
+
+  get nameError(): string | null {
+    return this.submitted && !this.form.name?.trim() ? 'El nombre del plato es obligatorio.' : null
+  }
+
+  get priceError(): string | null {
+    if (!this.submitted) return null
+    const price = this.form.price as number | null
+    return price === null || Number.isNaN(price) || price < 0
+      ? 'Introduce un precio válido (0 o superior).'
+      : null
   }
 
   getCategoryLabel(category: string): string {
@@ -117,7 +131,13 @@ export class DishFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
+    this.submitted = true
     this.error.set(null)
+    if (this.nameError || this.priceError) {
+      // Lleva el foco al primer campo con error (WCAG 3.3.1)
+      setTimeout(() => this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+      return
+    }
     this.loading.set(true)
     try {
       if (this.isEditing && this.dishId) {
