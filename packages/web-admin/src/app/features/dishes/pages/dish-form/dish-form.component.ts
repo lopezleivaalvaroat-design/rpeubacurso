@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, signal } from '@angular/core'
+import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -28,6 +28,7 @@ export class DishFormComponent implements OnInit {
   loading = signal(false)
   error = signal<string | null>(null)
   submitted = false
+  private readonly errorAlert = viewChild<ElementRef<HTMLElement>>('errorAlert')
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
   categories: DishCategory[] = ['entrante', 'principal', 'postre', 'bebida']
@@ -148,6 +149,7 @@ export class DishFormComponent implements OnInit {
       this.router.navigate(['/restaurants', this.restaurantId, 'dishes'])
     } catch (err: any) {
       this.error.set(err?.error?.message ?? 'Error al guardar el plato.')
+      setTimeout(() => this.errorAlert()?.nativeElement.focus())
     } finally {
       this.loading.set(false)
     }

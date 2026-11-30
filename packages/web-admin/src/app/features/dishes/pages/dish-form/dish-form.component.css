@@ -166,6 +166,11 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
+.alert-error:focus-visible {
+  outline: 3px solid #fca5a5;
+  outline-offset: 2px;
+}
+
 .field-error {
   font-size: 13px;
   color: #f87171;

@@ -55,4 +55,19 @@ test.describe('formulario de platos - accesibilidad', () => {
     await expect(page.getByLabel('Precio (€)')).toHaveAccessibleDescription('Introduce un precio válido (0 o superior).')
     await expect(page).toHaveURL(/dishes\/new$/)
   })
+
+  test('un error de la API se anuncia y recibe el foco', async ({ page }) => {
+    await page.route('**/api/v1/restaurants/*/dishes', route =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 500, json: { message: 'Fallo simulado' } })
+        : route.continue()
+    )
+    await page.getByLabel('Nombre del plato').fill('Plato con fallo')
+    await page.getByRole('button', { name: 'Guardar' }).focus()
+    await page.keyboard.press('Enter')
+
+    const alerta = page.getByRole('alert')
+    await expect(alerta).toHaveText('Fallo simulado')
+    await expect(alerta).toBeFocused()
+  })
 })
