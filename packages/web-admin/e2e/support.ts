@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 export const RESTAURANT_ID = 'rest-1'
 export const FORM_URL = `/restaurants/${RESTAURANT_ID}/dishes/new`
@@ -15,4 +15,23 @@ export async function login(page: Page): Promise<string> {
     localStorage.setItem('auth_user', JSON.stringify(employee))
   }, { token, employee })
   return token
+}
+
+/** Nombre accesible del elemento que tiene el foco. */
+export async function focusedName(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const el = document.activeElement as HTMLElement
+    const label = el.id ? document.querySelector(`label[for="${el.id}"]`)?.textContent : null
+    return (el.getAttribute('aria-label') ?? label ?? el.textContent ?? '').replace(/\s*\*\s*$/, '').trim()
+  })
+}
+
+/** El elemento enfocado muestra un contorno de al menos 2 px (WCAG 2.4.7 / 2.4.11). */
+export async function expectVisibleFocus(page: Page): Promise<void> {
+  const outline = await page.evaluate(() => {
+    const style = getComputedStyle(document.activeElement as Element)
+    return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) }
+  })
+  expect(outline.style).not.toBe('none')
+  expect(outline.width).toBeGreaterThanOrEqual(2)
 }

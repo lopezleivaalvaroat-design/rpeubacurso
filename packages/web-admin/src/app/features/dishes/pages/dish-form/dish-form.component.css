@@ -158,6 +158,18 @@ fieldset.ingredients-section {
   border: 0;
 }
 
+/* Foco visible: el CSS global elimina el outline de los botones */
+a:focus-visible,
+button:focus-visible,
+.form-control:focus-visible {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.grow {
+  flex: 1;
+}
+
 .fake-title {
   font-size: 22px;
   font-weight: 600;

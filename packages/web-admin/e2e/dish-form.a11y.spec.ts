@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { FORM_URL, login } from './support'
+import { expectVisibleFocus, focusedName, FORM_URL, login } from './support'
 
 test.describe('formulario de platos - accesibilidad', () => {
   test.beforeEach(async ({ page }) => {
@@ -28,5 +28,18 @@ test.describe('formulario de platos - accesibilidad', () => {
     await expect(page.getByLabel('Nombre del plato')).toHaveAttribute('aria-required', 'true')
     await expect(page.getByLabel('Precio (€)')).toHaveAttribute('aria-required', 'true')
     await expect(page.getByRole('group', { name: 'Ingredientes del plato' })).toBeVisible()
+  })
+
+  test('el orden de tabulación es lógico y cada parada muestra el foco', async ({ page }) => {
+    await page.getByRole('link', { name: 'Volver al listado de platos' }).focus()
+    const esperado = [
+      'Nombre del plato', 'Precio (€)', 'Categoría', 'Disponible', 'Descripción (opcional)',
+      'Ingrediente', 'Cantidad', 'Añadir ingrediente', 'Cancelar', 'Guardar'
+    ]
+    for (const nombre of esperado) {
+      await page.keyboard.press('Tab')
+      expect(await focusedName(page)).toBe(nombre)
+      await expectVisibleFocus(page)
+    }
   })
 })
