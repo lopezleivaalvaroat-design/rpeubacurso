@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { expectVisibleFocus, focusedName, FORM_URL, login } from './support'
+import { deleteDishes, expectVisibleFocus, focusedName, FORM_URL, LIST_URL, login, RESTAURANT_ID } from './support'
 
 test.describe('formulario de platos - accesibilidad', () => {
+  let token = ''
+
   test.beforeEach(async ({ page }) => {
-    await login(page)
+    token = await login(page)
     await page.goto(FORM_URL)
   })
 
@@ -88,5 +90,47 @@ test.describe('formulario de platos - accesibilidad', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('status')).toHaveText('Tomate (kg) quitado.')
     await expect(page.getByLabel('Ingrediente', { exact: true })).toBeFocused()
+  })
+
+  test('crear un plato completo solo con el teclado', async ({ page }) => {
+    const nombre = `Plato a11y ${Date.now()}`
+    try {
+      await page.getByLabel('Nombre del plato').focus()
+      await page.keyboard.type(nombre)
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Control+A')
+      await page.keyboard.type('6.5')
+      await page.keyboard.press('Tab')
+      await page.keyboard.type('Po') // Postre
+      await page.getByRole('button', { name: 'Guardar' }).focus()
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/dishes$/)
+      await expect(page.getByText(nombre)).toBeVisible()
+    } finally {
+      await deleteDishes(page, token, nombre)
+    }
+  })
+
+  test('editar un plato existente solo con el teclado', async ({ page }) => {
+    const nombre = `Plato editable ${Date.now()}`
+    const headers = { Authorization: `Bearer ${token}` }
+    const creado = await (await page.request.post(`/api/v1/restaurants/${RESTAURANT_ID}/dishes`, {
+      headers,
+      data: { name: nombre, description: null, price: 5, category: 'principal', available: true, ingredients: [] }
+    })).json()
+    try {
+      await page.goto(`${LIST_URL}/${creado.id}/edit`)
+      await expect(page.getByRole('heading', { level: 1, name: 'Editar plato' })).toBeVisible()
+      await expect(page.getByLabel('Nombre del plato')).toHaveValue(nombre)
+      await page.getByLabel('Precio (€)').focus()
+      await page.keyboard.press('Control+A')
+      await page.keyboard.type('7.25')
+      await page.getByRole('button', { name: 'Guardar' }).focus()
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/dishes$/)
+      await expect(page.getByText('7.25 €')).toBeVisible()
+    } finally {
+      await deleteDishes(page, token, nombre)
+    }
   })
 })

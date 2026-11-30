@@ -35,3 +35,12 @@ export async function expectVisibleFocus(page: Page): Promise<void> {
   expect(outline.style).not.toBe('none')
   expect(outline.width).toBeGreaterThanOrEqual(2)
 }
+
+/** Borra por API los platos de prueba con ese nombre. */
+export async function deleteDishes(page: Page, token: string, nombre: string): Promise<void> {
+  const headers = { Authorization: `Bearer ${token}` }
+  const platos = await (await page.request.get(`/api/v1/restaurants/${RESTAURANT_ID}/dishes`, { headers })).json()
+  for (const plato of platos.filter((p: { name: string }) => p.name === nombre)) {
+    await page.request.delete(`/api/v1/restaurants/${RESTAURANT_ID}/dishes/${plato.id}`, { headers })
+  }
+}
