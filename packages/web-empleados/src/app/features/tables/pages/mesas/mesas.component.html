@@ -1,0 +1,57 @@
+<div class="page-header">
+  <h1>Mesas</h1>
+</div>
+
+@if (tableStore.error()) {
+  <div class="alert-error" role="alert">{{ tableStore.error() }}</div>
+}
+
+@if (tableStore.loading() && tableStore.tables().length === 0) {
+  <div class="spinner" role="status" aria-label="Cargando mesas"></div>
+} @else if (tableStore.tables().length === 0) {
+  <div class="empty-state"><p>Este restaurante no tiene mesas</p></div>
+} @else {
+  <div class="mesas-grid">
+    @for (table of tableStore.tables(); track table.id) {
+      <section class="mesa-card" [class]="'mesa-card status-' + table.status" [attr.aria-label]="'Mesa ' + table.number">
+        <header class="mesa-header">
+          <h2>Mesa {{ table.number }}</h2>
+          <span class="mesa-capacity">{{ table.capacity }} personas</span>
+        </header>
+        @if (table.description) {
+          <p class="mesa-description">{{ table.description }}</p>
+        }
+        @if (table.status === 'reservada' && table.reservationCode) {
+          <p class="mesa-code">Código de reserva: <strong>{{ table.reservationCode }}</strong></p>
+        }
+        <label class="mesa-status-label" [for]="'status-' + table.id">Estado de la mesa {{ table.number }}</label>
+        <select [id]="'status-' + table.id" class="form-control" [value]="table.status"
+                (change)="onStatusChange(table.id, $any($event.target).value)">
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="s === table.status">{{ s }}</option>
+          }
+        </select>
+        @if (table.status === 'ocupada') {
+          <div class="mesa-orders">
+            <h3>Pedidos de la mesa</h3>
+            @if (ordersOf(table.id).length === 0) {
+              <p class="mesa-no-orders">Sin pedidos activos</p>
+            } @else {
+              @for (order of ordersOf(table.id); track order.id) {
+                <div class="mesa-order">
+                  <span class="order-id">Pedido #{{ order.id.substring(0, 8) }}</span>
+                  <span>{{ pendingItems(order) }} por entregar</span>
+                  <ul>
+                    @for (item of order.items; track item.id) {
+                      <li>{{ item.quantity }}x {{ item.dishName || 'Producto' }} — <span [class]="'badge badge-' + item.status">{{ item.status }}</span></li>
+                    }
+                  </ul>
+                </div>
+              }
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+}

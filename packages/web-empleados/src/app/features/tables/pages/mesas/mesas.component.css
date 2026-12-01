@@ -1,0 +1,103 @@
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mesas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.mesa-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mesa-card.status-libre { border-left-color: var(--green-medium); }
+.mesa-card.status-ocupada { border-left-color: var(--red); }
+.mesa-card.status-reservada { border-left-color: var(--yellow); }
+
+.mesa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mesa-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mesa-capacity,
+.mesa-description,
+.mesa-status-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.mesa-code {
+  background: var(--yellow-glow);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  color: var(--text-primary);
+}
+
+.mesa-code strong {
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--yellow);
+}
+
+.mesa-orders {
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 8px;
+}
+
+.mesa-orders h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.mesa-no-orders {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.mesa-order {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.mesa-order .order-id {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mesa-order ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
