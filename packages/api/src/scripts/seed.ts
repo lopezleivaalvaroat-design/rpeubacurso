@@ -158,11 +158,29 @@ const seed = async () => {
 
         console.log('Restaurant 2 dishes created: 1 dish + 1 drink')
 
+        const seedTables = [
+            { restaurantId: 'rest-1', number: 1, description: 'Terraza', capacity: 2, status: 'libre', code: null },
+            { restaurantId: 'rest-1', number: 2, description: 'Terraza', capacity: 4, status: 'libre', code: null },
+            { restaurantId: 'rest-1', number: 3, description: 'Ventana', capacity: 4, status: 'reservada', code: 'MESA33' },
+            { restaurantId: 'rest-1', number: 4, description: 'Salón', capacity: 6, status: 'libre', code: null },
+            { restaurantId: 'rest-1', number: 5, description: 'Salón', capacity: 4, status: 'ocupada', code: null },
+            { restaurantId: 'rest-2', number: 1, description: 'Barra', capacity: 2, status: 'libre', code: null },
+            { restaurantId: 'rest-2', number: 2, description: 'Salón', capacity: 4, status: 'libre', code: null },
+            { restaurantId: 'rest-2', number: 3, description: 'Salón', capacity: 8, status: 'libre', code: null }
+        ]
+        for (const t of seedTables) {
+            await dbConfig.run(
+                'INSERT OR IGNORE INTO tables (id, number, description, capacity, status, reservation_code, occupied_by, restaurant_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [`${t.restaurantId}-mesa-${t.number}`, t.number, t.description, t.capacity, t.status, t.code, null, t.restaurantId, new Date().toISOString(), new Date().toISOString()]
+            )
+        }
+        console.log('Tables created: 5 for restaurant 1 (mesa 3 reservada, código MESA33), 3 for restaurant 2')
+
         const order1Id = randomUUID()
         await dbConfig.run(`
             INSERT OR IGNORE INTO orders (id, restaurant_id, table_id, client_id, created_at)
             VALUES (?, ?, ?, ?, ?)
-        `, [order1Id, 'rest-1', '5', null, new Date().toISOString()])
+        `, [order1Id, 'rest-1', 'rest-1-mesa-5', null, new Date().toISOString()])
 
         for (let i = 0; i < 2; i++) {
             await dbConfig.run(`

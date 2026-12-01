@@ -39,3 +39,11 @@ export const authorize = (roles: string[]) => {
         next()
     }
 }
+
+export const restrictToOwnRestaurant = (req: AuthRequest, res: Response, next: NextFunction): void => {
+    if (req.user?.role !== 'admin' && req.user?.restaurantId !== req.params.restaurantId) {
+        res.status(403).json({ error: 'Forbidden: Insufficient permissions' })
+        return
+    }
+    next()
+}

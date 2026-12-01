@@ -162,3 +162,57 @@ export class OrderNotFoundError extends AppError {
   }
 }
 
+
+export class InvalidTableStatusError extends AppError {
+  constructor(message?: string) {
+    super(message ?? 'Estado de mesa inválido')
+  }
+}
+
+export class InvalidTableNumberError extends AppError {
+  constructor() {
+    super('El número de mesa debe ser un entero mayor que 0')
+  }
+}
+
+export class InvalidTableCapacityError extends AppError {
+  constructor() {
+    super('La capacidad debe ser un entero mayor que 0')
+  }
+}
+
+export class TableNotFoundError extends AppError {
+  constructor() {
+    super('Mesa no encontrada')
+  }
+}
+
+export class DuplicatedTableNumberError extends AppError {
+  constructor() {
+    super('Ya existe una mesa con ese número en el restaurante')
+  }
+}
+
+export class TableNotAvailableError extends AppError {
+  constructor() {
+    super('La mesa ya no está libre')
+  }
+}
+
+export class ClientAlreadyHasTableError extends AppError {
+  constructor() {
+    super('Ya tienes una mesa ocupada')
+  }
+}
+
+export class ReservationNotFoundError extends AppError {
+  constructor() {
+    super('Código de reserva no válido')
+  }
+}
+
+export class TableNotAssignedError extends AppError {
+  constructor() {
+    super('La mesa indicada no está asignada a este cliente')
+  }
+}
