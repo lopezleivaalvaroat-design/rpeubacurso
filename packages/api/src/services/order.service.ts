@@ -2,7 +2,8 @@ import { randomUUID } from 'crypto'
 import type { Order, OrderItem } from '@models/order.model.js'
 import { normalizeOrderStatus } from '@models/order.model.js'
 import type { OrderRepository } from '@repositories/order.repository.js'
-import { RestaurantIdRequiredError, OrderNotFoundError } from '@errors/DomainErrors.js'
+import type { TableRepository } from '@repositories/table.repository.js'
+import { RestaurantIdRequiredError, OrderNotFoundError, TableNotFoundError, TableNotAssignedError } from '@errors/DomainErrors.js'
 
 export interface CreateOrderRequest {
     restaurantId: string
@@ -16,12 +17,16 @@ export interface CreateOrderRequest {
 }
 
 export class OrderService {
-    constructor(private readonly orderRepository: OrderRepository) {}
+    constructor(
+        private readonly orderRepository: OrderRepository,
+        private readonly tableRepository: TableRepository
+    ) {}
 
     async create(request: CreateOrderRequest): Promise<Order> {
         if (!request.restaurantId || request.restaurantId.trim() === '') {
             throw new RestaurantIdRequiredError()
         }
+        await this.validateTable(request)
 
         const items: OrderItem[] = []
         for (const item of request.items) {
@@ -48,6 +53,13 @@ export class OrderService {
         await this.orderRepository.create(order)
 
         return order
+    }
+
+    private async validateTable(request: CreateOrderRequest): Promise<void> {
+        if (request.tableId === null) return
+        const table = await this.tableRepository.findById(request.tableId)
+        if (!table || table.restaurantId !== request.restaurantId) throw new TableNotFoundError()
+        if (table.status !== 'ocupada' || table.occupiedBy !== request.clientId) throw new TableNotAssignedError()
     }
 
     async listActive(restaurantId: string): Promise<Order[]> {
