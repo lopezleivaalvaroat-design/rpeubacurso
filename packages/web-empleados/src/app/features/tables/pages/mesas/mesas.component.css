@@ -63,3 +63,41 @@
   letter-spacing: 2px;
   color: var(--yellow);
 }
+
+.mesa-orders {
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 8px;
+}
+
+.mesa-orders h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.mesa-no-orders {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.mesa-order {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.mesa-order .order-id {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mesa-order ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}

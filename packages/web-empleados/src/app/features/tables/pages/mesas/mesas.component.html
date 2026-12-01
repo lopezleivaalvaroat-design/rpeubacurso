@@ -31,6 +31,26 @@
             <option [value]="s" [selected]="s === table.status">{{ s }}</option>
           }
         </select>
+        @if (table.status === 'ocupada') {
+          <div class="mesa-orders">
+            <h3>Pedidos de la mesa</h3>
+            @if (ordersOf(table.id).length === 0) {
+              <p class="mesa-no-orders">Sin pedidos activos</p>
+            } @else {
+              @for (order of ordersOf(table.id); track order.id) {
+                <div class="mesa-order">
+                  <span class="order-id">Pedido #{{ order.id.substring(0, 8) }}</span>
+                  <span>{{ pendingItems(order) }} por entregar</span>
+                  <ul>
+                    @for (item of order.items; track item.id) {
+                      <li>{{ item.quantity }}x {{ item.dishName || 'Producto' }} — <span [class]="'badge badge-' + item.status">{{ item.status }}</span></li>
+                    }
+                  </ul>
+                </div>
+              }
+            }
+          </div>
+        }
       </section>
     }
   </div>

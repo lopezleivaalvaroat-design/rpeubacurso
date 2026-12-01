@@ -34,4 +34,12 @@ export class MesasComponent implements OnInit, OnDestroy {
     const restaurantId = this.authStore.user()?.restaurantId
     if (restaurantId) this.tableStore.changeStatus(restaurantId, tableId, status as TableStatus)
   }
+
+  ordersOf(tableId: string) {
+    return this.orderStore.orders().filter(order => order.tableId === tableId)
+  }
+
+  pendingItems(order: { items: { status: string }[] }): number {
+    return order.items.filter(item => item.status !== 'entregado').length
+  }
 }
