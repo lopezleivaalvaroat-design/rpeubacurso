@@ -30,7 +30,7 @@ npm run test:e2e       # Playwright (web-admin): accesibilidad del formulario de
 
 ### API (`packages/api/src`) — dos estilos conviven
 - **Hexagonal + DDD solo en `contexts/employee`** (domain / application / infrastructure). Es la única entidad con comportamiento (`Employee`: constructor privado + `create()` con validaciones), con value objects `Email` y `Role`, casos de uso de un solo método `execute()`, e interfaces con prefijo `I` (`IEmployeeRepository`). `contexts/shared` contiene `Email`, middlewares y `errorHandler`.
-- **Por capas en `restaurant`, `dish`, `ingredient`, `order`**: carpetas transversales `models/`, `repositories/`, `services/`, `controllers/`, `routes/` (un fichero por dominio). Aquí los modelos son `interface` planas; la validación vive en los servicios y en funciones `normalizeX()` del modelo (unidad, categoría, estado de pedido). Interfaz de repositorio sin prefijo, en el mismo fichero que su implementación SQLite.
+- **Por capas en `restaurant`, `dish`, `ingredient`, `order`, `table`**: carpetas transversales `models/`, `repositories/`, `services/`, `controllers/`, `routes/` (un fichero por dominio). Aquí los modelos son `interface` planas; la validación vive en los servicios y en funciones `normalizeX()` del modelo (unidad, categoría, estado de pedido). Interfaz de repositorio sin prefijo, en el mismo fichero que su implementación SQLite.
 - Antes de tocar código, identificar a qué estilo pertenece el dominio y seguir ese estilo; no mezclarlos. Los DTOs se declaran en el fichero que los consume.
 - Las rutas se sirven bajo `/api/v1/...`.
 
@@ -43,3 +43,4 @@ npm run test:e2e       # Playwright (web-admin): accesibilidad del formulario de
 ## Gotchas
 - Error "Cannot find module @resttek/web-shared" → `npm install` desde la raíz.
 - Los roles son `admin`, `manager`, `camarero`, `cocinero`, `cliente`; el acceso por rol a las rutas de `web-empleados` (cocina / barra / salón) está pendiente de implementar (ver `scripts/issues.json`).
+- Mesas: no se pueden borrar. Ocupar una mesa es atómico (`occupyIfStatus`, `UPDATE ... WHERE status = <esperado>`), un cliente solo puede tener una mesa ocupada y solo el personal (camarero, gerente, admin) la libera, a mano. Al marcarla `reservada` la API genera un código de reserva de un solo uso. El cocinero no accede a las mesas. `POST /orders` con `tableId` valida que la mesa sea del cliente.

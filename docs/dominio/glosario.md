@@ -17,6 +17,8 @@ Terminología del dominio y conceptos técnicos utilizados en el proyecto Restte
 | **DishIngredient** | Relación entre un plato y un ingrediente, con la cantidad necesaria. |
 | **Order** | Pedido realizado por un cliente. Contiene ítems (platos) y está asociado a un restaurante. |
 | **OrderItem** | Línea de un pedido: un plato con cantidad, notas opcionales y estado. |
+| **Table (mesa)** | Mesa de un restaurante, con número, descripción, capacidad y estado. El admin la crea y edita (no se borra); camarero, gerente y admin cambian su estado. El cocinero no accede a las mesas. |
+| **Código de reserva** | Código de 6 caracteres (A-Z y 2-9, sin caracteres ambiguos) que la API genera al marcar una mesa como `reservada`. El personal se lo da al cliente; es de un solo uso y se borra al canjearlo o al cambiar el estado de la mesa. |
 
 Dos particularidades del modelo que conviene tener presentes:
 
@@ -43,6 +45,16 @@ El valor almacenado es `manager`; "gerente" es solo su traducción en la interfa
 | **preparando** | Ítem siendo preparado en cocina. | cocinero |
 | **listo** | Ítem preparado, listo para servir. | cocinero |
 | **entregado** | Ítem entregado al cliente. Desaparece de las vistas activas. | camarero |
+
+### Estados de Mesa
+
+| Estado | Descripción | Quién lo cambia |
+| --- | --- | --- |
+| **libre** | Mesa disponible. Es el estado inicial. Se ofrece a los clientes que buscan mesa. | camarero, gerente, admin (liberar a mano) |
+| **reservada** | Mesa apartada. Tiene un código de reserva que el cliente debe introducir para que se le asigne. | camarero, gerente, admin |
+| **ocupada** | Mesa en uso. La ocupa un cliente (al elegirla libre o al canjear su reserva) o el personal. | cliente, camarero, gerente, admin |
+
+Un cliente solo puede tener **una mesa ocupada a la vez**; la mesa solo se libera a mano.
 
 ### Categorías de Platos
 

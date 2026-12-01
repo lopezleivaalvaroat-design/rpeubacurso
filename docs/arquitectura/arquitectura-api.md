@@ -51,7 +51,7 @@ contexts/employee/
 
 `contexts/shared/` no es un bounded context de negocio: contiene el value object `Email` y los middlewares y el `errorHandler` de Express.
 
-### 2. Por capas → `restaurant`, `dish`, `ingredient`, `order`
+### 2. Por capas → `restaurant`, `dish`, `ingredient`, `order`, `table`
 
 El resto de dominios **no** usan bounded contexts. Se organizan en carpetas transversales por tipo de fichero:
 
@@ -272,6 +272,8 @@ Todos cuelgan de `/api/v1`. La columna **Roles** indica qué valores de `req.use
 | `GET` | `/api/v1/public/restaurants` | Listado de restaurantes para la app de clientes |
 | `GET` | `/api/v1/public/restaurants/:id` | Detalle de restaurante |
 | `GET` | `/api/v1/public/restaurants/:restaurantId/dishes` | Carta pública del restaurante |
+| `GET` | `/api/v1/public/restaurants/:restaurantId/tables` | Todas las mesas con su estado (vista cliente, sin `reservationCode` ni `occupiedBy`) |
+| `GET` | `/api/v1/public/restaurants/:restaurantId/tables/available?people=N` | Mesas libres con `capacity >= N`, por capacidad y número (400 si `people` no es un entero ≥ 1) |
 
 ### Restaurantes
 
@@ -310,6 +312,23 @@ Todos cuelgan de `/api/v1`. La columna **Roles** indica qué valores de `req.use
 
 Los ingredientes son **más restrictivos** que los platos: solo `admin` puede crear, editar o borrar.
 
+### Mesas
+
+Cuelgan de `/api/v1/restaurants/:restaurantId/tables`. El personal (manager, camarero) solo accede a su propio restaurante (`restrictToOwnRestaurant`, 403 si no); el admin accede a cualquiera. **No existe borrado de mesas.**
+
+| Método | Ruta | Roles |
+| --- | --- | --- |
+| `GET` | `/` | admin, manager, camarero (el cocinero recibe 403) |
+| `POST` | `/` | admin — `{number, description?, capacity}`, la mesa nace `libre` (409 si el número está repetido) |
+| `PUT` | `/:id` | admin — `{number, description?, capacity}`, no cambia el estado |
+| `PATCH` | `/:id/status` | admin, manager, camarero — `{status}` |
+| `GET` | `/mine` | cliente — la mesa que ocupa en ese restaurante (404 si no tiene) |
+| `POST` | `/reservation` | cliente — `{reservationCode}`: comprueba el código y devuelve la mesa **sin ocuparla** (404) |
+| `POST` | `/redeem` | cliente — `{reservationCode}`: ocupa la mesa reservada (404 / 409) |
+| `POST` | `/:id/occupy` | cliente — ocupa una mesa libre (404 / 409) |
+
+Reglas de estado (`PATCH .../status`): pasar a `reservada` genera `reservationCode`; pasar a `libre` borra `reservationCode` y `occupiedBy` (liberar a mano); pasar a `ocupada` desde el personal borra el código y no asigna cliente. Ocupar con `occupy` o `redeem` es **atómico** (`UPDATE ... WHERE status = <esperado>`), fija `occupiedBy` = cliente y borra el código. Un cliente no puede ocupar una segunda mesa mientras tenga otra ocupada (`ClientAlreadyHasTableError`, 409). Las respuestas para clientes omiten `reservationCode` y `occupiedBy`.
+
 ### Pedidos
 
 | Método | Ruta | Roles |
@@ -321,6 +340,8 @@ Los ingredientes son **más restrictivos** que los platos: solo `admin` puede cr
 | `PATCH` | `/api/v1/orders/:orderId/items/:itemId/status` | autenticado — devuelve 204 sin cuerpo |
 
 Ninguna ruta de pedidos aplica `authorize()`: cualquier usuario autenticado puede cambiar el estado de cualquier ítem.
+
+Si `POST /orders` lleva `tableId` no nulo, `OrderService` valida que la mesa exista en ese restaurante (`TableNotFoundError`), esté `ocupada` y la ocupe el cliente que pide (`TableNotAssignedError`); con `tableId` nulo no valida nada.
 
 `GET /orders/active` devuelve los pedidos del restaurante que tengan **al menos un ítem** en estado distinto de `entregado`.
 
@@ -336,6 +357,7 @@ Definidos en `contexts/shared/infrastructure/http/middlewares.ts`.
 | --- | --- | --- |
 | `authenticate` | Verifica el JWT de `Authorization: Bearer <token>` y vuelca el payload en `req.user` | 401 |
 | `authorize(roles)` | Comprueba que `req.user.role` está en la lista | 403 |
+| `restrictToOwnRestaurant` | Exige que el `restaurantId` del JWT coincida con el de la ruta (el admin pasa siempre). Solo se usa en las rutas de gestión de mesas | 403 |
 
 Ambos responden directamente, sin pasar por el `errorHandler`.
 
@@ -345,7 +367,8 @@ Ambos responden directamente, sin pasar por el `errorHandler`.
 
 Jerarquía: `Error` → `AppError` (abstracta) → errores específicos en `errors/DomainErrors.ts`. `AppError` asigna `this.name = this.constructor.name`, y el `errorHandler` decide el código HTTP a partir de ese nombre:
 
-- **404**: `EmployeeNotFoundError`, `RestaurantNotFoundError`, `IngredientNotFoundError`, `DishNotFoundError`
+- **404**: `EmployeeNotFoundError`, `RestaurantNotFoundError`, `IngredientNotFoundError`, `DishNotFoundError`, `TableNotFoundError`, `ReservationNotFoundError`
+- **409**: `DuplicatedTableNumberError`, `TableNotAvailableError`, `ClientAlreadyHasTableError`, `TableNotAssignedError`
 - **401**: `InvalidCredentialsError`
 - **400**: cualquier otro `AppError`
 - **500**: errores no controlados
