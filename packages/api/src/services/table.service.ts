@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto'
 import type { Table } from '@models/table.model.js'
-import { validateTableProps, normalizeTableStatus, generateReservationCode } from '@models/table.model.js'
+import { validateTableProps, normalizeTableStatus, normalizeReservationCode, generateReservationCode } from '@models/table.model.js'
 import type { TableRepository } from '@repositories/table.repository.js'
-import { TableNotFoundError, InvalidTableCapacityError } from '@errors/DomainErrors.js'
+import { TableNotFoundError, InvalidTableCapacityError, ClientAlreadyHasTableError, TableNotAvailableError, ReservationNotFoundError } from '@errors/DomainErrors.js'
 
 export interface CreateTableDTO {
     number: number
@@ -67,6 +67,39 @@ export class TableService {
             if (!(await this.tableRepository.findByReservationCode(restaurantId, code))) return code
         }
         throw new Error('No se pudo generar un código de reserva único')
+    }
+
+    async occupy(restaurantId: string, id: string, clientId: string): Promise<Table> {
+        await this.getOwned(restaurantId, id)
+        await this.ensureClientHasNoTable(clientId)
+        const occupied = await this.tableRepository.occupyIfStatus(id, 'libre', clientId, new Date().toISOString())
+        if (!occupied) throw new TableNotAvailableError()
+        return this.getOwned(restaurantId, id)
+    }
+
+    async lookupReservation(restaurantId: string, reservationCode: string): Promise<Table> {
+        const code = normalizeReservationCode(reservationCode)
+        const table = code ? await this.tableRepository.findByReservationCode(restaurantId, code) : null
+        if (!table || table.status !== 'reservada') throw new ReservationNotFoundError()
+        return table
+    }
+
+    async redeem(restaurantId: string, reservationCode: string, clientId: string): Promise<Table> {
+        const table = await this.lookupReservation(restaurantId, reservationCode)
+        await this.ensureClientHasNoTable(clientId)
+        const occupied = await this.tableRepository.occupyIfStatus(table.id, 'reservada', clientId, new Date().toISOString())
+        if (!occupied) throw new ReservationNotFoundError()
+        return this.getOwned(restaurantId, table.id)
+    }
+
+    async findMine(restaurantId: string, clientId: string): Promise<Table> {
+        const table = await this.tableRepository.findOccupiedByClient(clientId)
+        if (!table || table.restaurantId !== restaurantId) throw new TableNotFoundError()
+        return table
+    }
+
+    private async ensureClientHasNoTable(clientId: string): Promise<void> {
+        if (await this.tableRepository.findOccupiedByClient(clientId)) throw new ClientAlreadyHasTableError()
     }
 
     private async getOwned(restaurantId: string, id: string): Promise<Table> {
