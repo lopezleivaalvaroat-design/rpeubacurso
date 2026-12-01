@@ -71,3 +71,17 @@ h1 { font-size: 24px; font-weight: 600; }
 .btn-ghost { height: 40px; border: 1px solid #2e3039; border-radius: 8px; background: transparent; color: #c4c7cf; font-size: 13px; }
 
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #4ade80; outline-offset: 2px; }
+
+.res-card { background: #1a1b22; border: 1px solid #2a2c35; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.res-text h2 { font-size: 16px; font-weight: 600; }
+.res-text p { color: #9a9ea8; }
+.res-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.res-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; }
+.res-field label { font-size: 13px; color: #c4c7cf; font-weight: 500; }
+.res-field input { height: 46px; padding: 0 14px; border-radius: 8px; background: #121319; color: #e8e9ed; font-size: 15px; letter-spacing: 0.06em; border: 1px solid #33353f; }
+.res-field input.invalid { border-color: #f87171; }
+.res-btn { padding: 0 22px; }
+.res-error { color: #fca5a5; font-size: 13px; }
+.res-ok { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 16px; border-radius: 10px; background: rgba(74, 222, 128, 0.08); border: 1px solid #2f6b44; }
+.res-ok strong { font-size: 15px; }
+.res-hint { font-size: 13px; color: #4ade80; }

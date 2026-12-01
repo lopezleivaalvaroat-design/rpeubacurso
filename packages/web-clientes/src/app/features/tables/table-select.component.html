@@ -29,7 +29,33 @@
 
   <div class="layout">
     <section class="main-col">
-      <!-- Tarea 21: aquí va la tarjeta del modo «Tengo una reserva» -->
+      @if (mode() === 'reserva' && origin() !== 'mia') {
+        <div class="res-card">
+          <div class="res-text">
+            <h2>Introduce tu código de reserva</h2>
+            <p>Te lo ha dado el restaurante al confirmar tu reserva. Te asignaremos automáticamente la mesa reservada.</p>
+          </div>
+          <form class="res-form" (submit)="$event.preventDefault(); validateCode()">
+            <div class="res-field">
+              <label for="res-code">Código de reserva</label>
+              <input id="res-code" name="code" [value]="code" (input)="onCode($any($event.target).value)"
+                     placeholder="Ej. K7M2QX" autocomplete="off" [class.invalid]="resError()"
+                     [attr.aria-invalid]="resError() ? 'true' : null" [attr.aria-describedby]="resError() ? 'res-error' : null" />
+            </div>
+            <button type="submit" class="btn-main res-btn">Validar código</button>
+          </form>
+          @if (resError()) {
+            <p id="res-error" class="res-error" role="alert">No encontramos ninguna reserva con ese código. Revísalo o elige una mesa libre.</p>
+          }
+          @if (reservation(); as r) {
+            <div class="res-ok" role="status">
+              <strong>Reserva confirmada · Mesa M{{ r.number }}</strong>
+              <span>{{ capLabel(r) }}</span>
+              <span class="res-hint">Te la marcamos en el plano ↓</span>
+            </div>
+          }
+        </div>
+      }
 
       @if (mode() === 'elegir' && origin() !== 'mia') {
         <div class="filter">

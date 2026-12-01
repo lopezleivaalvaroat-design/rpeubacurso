@@ -40,6 +40,8 @@ export class TableSelectComponent implements OnInit {
   readonly loading = signal(false)
   readonly error = signal<string | null>(null)
   code = ''
+  readonly resError = signal(false)
+  readonly reservation = signal<Table | null>(null)
 
   readonly selected = computed(() => this.tables().find(t => t.id === this.selectedId()) ?? null)
   readonly summary = computed(() => `${this.tables().length} mesas · ${this.tables().filter(t => t.status === 'libre').length} libres`)
@@ -60,6 +62,43 @@ export class TableSelectComponent implements OnInit {
   ngOnInit(): void {
     this.restaurantService.getById(this.restaurantId).subscribe({ next: (r) => this.restaurant.set(r), error: () => {} })
     this.loadTables()
+    this.loadMine()
+  }
+
+  onCode(value: string): void {
+    this.code = value.toUpperCase()
+    this.resError.set(false)
+  }
+
+  validateCode(): void {
+    if (!this.code.trim()) {
+      this.resError.set(true)
+      return
+    }
+    this.tableService.lookupReservation(this.restaurantId, this.code).subscribe({
+      next: (table) => {
+        this.reservation.set(table)
+        this.selectedId.set(table.id)
+        this.origin.set('reserva')
+        this.resError.set(false)
+      },
+      error: () => {
+        this.reservation.set(null)
+        this.selectedId.set(null)
+        this.origin.set(null)
+        this.resError.set(true)
+      }
+    })
+  }
+
+  private loadMine(): void {
+    this.tableService.mine(this.restaurantId).subscribe({
+      next: (table) => {
+        this.selectedId.set(table.id)
+        this.origin.set('mia')
+      },
+      error: () => {}
+    })
   }
 
   loadTables(): void {
@@ -150,6 +189,7 @@ export class TableSelectComponent implements OnInit {
     if (this.origin() === 'mia') return
     this.selectedId.set(null)
     this.origin.set(null)
+    this.reservation.set(null)
     this.error.set(null)
     if (this.mode() === 'reserva') this.code = ''
   }
