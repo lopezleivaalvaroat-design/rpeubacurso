@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto'
 import type { Table } from '@models/table.model.js'
-import { validateTableProps } from '@models/table.model.js'
+import { validateTableProps, normalizeTableStatus, generateReservationCode } from '@models/table.model.js'
 import type { TableRepository } from '@repositories/table.repository.js'
-import { TableNotFoundError } from '@errors/DomainErrors.js'
+import { TableNotFoundError, InvalidTableCapacityError } from '@errors/DomainErrors.js'
 
 export interface CreateTableDTO {
     number: number
@@ -38,6 +38,35 @@ export class TableService {
 
     async findByRestaurantId(restaurantId: string): Promise<Table[]> {
         return this.tableRepository.findByRestaurantId(restaurantId)
+    }
+
+    async changeStatus(restaurantId: string, id: string, status: string): Promise<Table> {
+        const existing = await this.getOwned(restaurantId, id)
+        const newStatus = normalizeTableStatus(status)
+        const updated: Table = {
+            ...existing,
+            status: newStatus,
+            reservationCode: newStatus === 'reservada'
+                ? existing.reservationCode ?? await this.generateUniqueCode(restaurantId)
+                : null,
+            occupiedBy: newStatus === 'ocupada' && existing.status === 'ocupada' ? existing.occupiedBy : null,
+            updatedAt: new Date().toISOString()
+        }
+        await this.tableRepository.save(updated)
+        return updated
+    }
+
+    async findAvailable(restaurantId: string, people: number): Promise<Table[]> {
+        if (!Number.isInteger(people) || people < 1) throw new InvalidTableCapacityError()
+        return this.tableRepository.findAvailable(restaurantId, people)
+    }
+
+    private async generateUniqueCode(restaurantId: string): Promise<string> {
+        for (let attempt = 0; attempt < 10; attempt++) {
+            const code = generateReservationCode()
+            if (!(await this.tableRepository.findByReservationCode(restaurantId, code))) return code
+        }
+        throw new Error('No se pudo generar un código de reserva único')
     }
 
     private async getOwned(restaurantId: string, id: string): Promise<Table> {

@@ -52,4 +52,60 @@ describe('TableService', () => {
             expect(tables.map(t => t.number)).toEqual([1, 2])
         })
     })
+
+    describe('changeStatus', () => {
+        it('al reservar genera un código de reserva', async () => {
+            const table = await service.create('r1', { number: 1, capacity: 2 })
+            const reserved = await service.changeStatus('r1', table.id, 'Reservada')
+            expect(reserved.status).toBe('reservada')
+            expect(reserved.reservationCode).toMatch(/^[A-Z2-9]{6}$/)
+        })
+
+        it('mantiene el código si ya estaba reservada y genera códigos distintos entre mesas', async () => {
+            const a = await service.create('r1', { number: 1, capacity: 2 })
+            const b = await service.create('r1', { number: 2, capacity: 2 })
+            const first = await service.changeStatus('r1', a.id, 'reservada')
+            const again = await service.changeStatus('r1', a.id, 'reservada')
+            const other = await service.changeStatus('r1', b.id, 'reservada')
+            expect(again.reservationCode).toBe(first.reservationCode)
+            expect(other.reservationCode).not.toBe(first.reservationCode)
+        })
+
+        it('al liberar borra el código y el ocupante', async () => {
+            const table = await service.create('r1', { number: 1, capacity: 2 })
+            await repo.save({ ...table, status: 'ocupada', occupiedBy: 'c1' })
+            const freed = await service.changeStatus('r1', table.id, 'libre')
+            expect(freed).toMatchObject({ status: 'libre', occupiedBy: null, reservationCode: null })
+        })
+
+        it('al ocupar desde el personal borra el código y no asigna cliente', async () => {
+            const table = await service.create('r1', { number: 1, capacity: 2 })
+            await service.changeStatus('r1', table.id, 'reservada')
+            const occupied = await service.changeStatus('r1', table.id, 'ocupada')
+            expect(occupied).toMatchObject({ status: 'ocupada', occupiedBy: null, reservationCode: null })
+        })
+
+        it('rechaza un estado inválido y una mesa de otro restaurante', async () => {
+            const table = await service.create('r1', { number: 1, capacity: 2 })
+            await expect(service.changeStatus('r1', table.id, 'rota')).rejects.toThrow('Estado de mesa inválido')
+            await expect(service.changeStatus('r2', table.id, 'libre')).rejects.toThrow('Mesa no encontrada')
+        })
+    })
+
+    describe('findAvailable', () => {
+        it('devuelve solo mesas libres con capacidad suficiente, de menor a mayor capacidad', async () => {
+            await service.create('r1', { number: 1, capacity: 6 })
+            await service.create('r1', { number: 2, capacity: 2 })
+            await service.create('r1', { number: 3, capacity: 4 })
+            const busy = await service.create('r1', { number: 4, capacity: 4 })
+            await service.changeStatus('r1', busy.id, 'reservada')
+            const available = await service.findAvailable('r1', 3)
+            expect(available.map(t => t.number)).toEqual([3, 1])
+        })
+
+        it('rechaza un número de personas inválido', async () => {
+            await expect(service.findAvailable('r1', 0)).rejects.toThrow('capacidad')
+            await expect(service.findAvailable('r1', Number.NaN)).rejects.toThrow('capacidad')
+        })
+    })
 })
