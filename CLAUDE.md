@@ -23,6 +23,7 @@ npm run test:e2e       # Playwright (web-admin): accesibilidad del formulario de
 - Build de un frontend: `npm run build -w @resttek/web-admin` (idem `web-empleados`, `web-clientes`).
 - No hay linter configurado. Los frontends no tienen tests unitarios; `web-admin` tiene tests E2E con Playwright en `packages/web-admin/e2e/` (`npm run test:e2e`; arrancan la API y el admin si no están levantados y necesitan el seed). Si no hay navegador de Playwright descargado: `CHROME_PATH=/bin/google-chrome npm run test:e2e`.
 - Vídeo de aceptación del formulario de platos solo con teclado: `npm run test:e2e:video -w @resttek/web-admin` (regenera `docs/accesibilidad/formulario-platos-teclado.webm`).
+- Vídeo de aceptación del flujo del cliente (inicia sesión, elige una mesa para 5 personas y hace un pedido): `npm run test:e2e:video -w @resttek/web-clientes` (regenera `docs/pedidos/cliente-mesa-y-pedido.webm`; arranca la API y web-clientes si no están levantados, necesita el seed y deja el escenario limpio al empezar; mismo `CHROME_PATH` si no hay navegador de Playwright).
 - Credenciales de prueba tras el seed: la contraseña es el propio email (`admin@resttek.com`, `gerente1@resttek.com`, `cocinero1@resttek.com`, `camarero1@resttek.com`, `cliente1@resttek.com`, ...).
 - `scripts/seed-issues.sh` crea issues en GitHub desde `scripts/issues.json` (usa `gh`; probar siempre con `--dry-run`; publica en GitHub si no).
 
