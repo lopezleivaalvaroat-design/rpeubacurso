@@ -207,13 +207,15 @@ export class CartComponent {
       notes: item.notes || null
     }))
 
-    this.orderService.createOrder(restaurantId, items).subscribe({
+    this.orderService.createOrder(restaurantId, this.cartStore.tableId(), items).subscribe({
       next: (order) => {
         this.cartStore.clear()
         this.router.navigate(['/orders', order.id])
       },
       error: (err) => {
-        this.error.set('Error al confirmar el pedido. Inténtalo de nuevo.')
+        this.error.set(err.status === 400
+          ? 'Tu mesa ya no está asignada. Vuelve a elegir mesa.'
+          : 'Error al confirmar el pedido. Inténtalo de nuevo.')
         this.loading.set(false)
       }
     })
