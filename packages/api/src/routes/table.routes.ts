@@ -15,5 +15,9 @@ router.post('/', authenticate, authorize(['admin']), restrictToOwnRestaurant, ta
 router.get('/', authenticate, authorize(['admin', 'manager', 'camarero']), restrictToOwnRestaurant, tableController.getAll)
 router.put('/:id', authenticate, authorize(['admin']), restrictToOwnRestaurant, tableController.update)
 router.patch('/:id/status', authenticate, authorize(['admin', 'manager', 'camarero']), restrictToOwnRestaurant, tableController.changeStatus)
+router.get('/mine', authenticate, authorize(['cliente']), tableController.mine)
+router.post('/reservation', authenticate, authorize(['cliente']), tableController.lookupReservation)
+router.post('/redeem', authenticate, authorize(['cliente']), tableController.redeem)
+router.post('/:id/occupy', authenticate, authorize(['cliente']), tableController.occupy)
 
 export default router
