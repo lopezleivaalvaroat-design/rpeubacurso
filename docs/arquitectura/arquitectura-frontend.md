@@ -65,6 +65,16 @@ src/app/
 
 Ninguna de las tres aplicaciones tiene carpeta `shared/` propia: lo compartido vive en `@resttek/web-shared`.
 
+### Pantallas de mesas
+
+| App | Ruta | Qué hace |
+| --- | --- | --- |
+| `web-admin` | `/restaurants/:restaurantId/tables` (`new`, `:id/edit`) | Listado con estado editable (libera, reserva) y código de reserva visible; alta y edición accesibles (WCAG 2.2 AA). No hay borrado |
+| `web-empleados` | `/mesas` (solo camarero y gerente) | Tarjetas por mesa con estado editable, código de reserva y pedidos activos de las mesas ocupadas; el Salón muestra el número de mesa |
+| `web-clientes` | `/restaurants/:id/tables` | «Elegir mesa» según el diseño: pestañas «Elegir una mesa libre» / «Tengo una reserva», filtro por personas, plano de mesas y panel «Tu mesa». `/restaurants/:id` (la carta) redirige aquí si el cliente aún no tiene mesa |
+
+Flujo del cliente: restaurantes → **mesa** (sin reserva: filtra por personas y elige una libre; con reserva: valida el código y continúa) → carta → pedido. La mesa elegida se guarda en `CartStore` (`setTable`) y el pedido se envía con su `tableId`. Si el cliente ya tiene una mesa ocupada, la pantalla le ofrece «Continuar a la carta» con ella.
+
 ---
 
 ## Gestión de Estado: el patrón Store

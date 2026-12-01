@@ -1,0 +1,137 @@
+<div class="container">
+  <div class="page-head">
+    <a routerLink="/restaurants" class="back-link">← Volver a restaurantes</a>
+    <div class="head-row">
+      <div>
+        <h1>{{ restaurant()?.name ?? 'Cargando...' }}</h1>
+        <p class="subtitle">{{ restaurant()?.address }} · Elige dónde vas a sentarte antes de pedir</p>
+      </div>
+      <ol class="steps" aria-label="Pasos del pedido">
+        <li class="done"><span class="dot" aria-hidden="true">✓</span>Restaurante</li>
+        <li class="sep" aria-hidden="true"></li>
+        <li class="current" aria-current="step"><span class="dot">2</span>Mesa</li>
+        <li class="sep" aria-hidden="true"></li>
+        <li><span class="dot">3</span>Carta</li>
+      </ol>
+    </div>
+  </div>
+
+  @if (origin() !== 'mia') {
+    <div class="tabs" role="group" aria-label="¿Cómo quieres elegir mesa?">
+      <button type="button" [attr.aria-pressed]="mode() === 'elegir'" (click)="setMode('elegir')">Elegir una mesa libre</button>
+      <button type="button" [attr.aria-pressed]="mode() === 'reserva'" (click)="setMode('reserva')">Tengo una reserva</button>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert-error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="layout">
+    <section class="main-col">
+      @if (mode() === 'reserva' && origin() !== 'mia') {
+        <div class="res-card">
+          <div class="res-text">
+            <h2>Introduce tu código de reserva</h2>
+            <p>Te lo ha dado el restaurante al confirmar tu reserva. Te asignaremos automáticamente la mesa reservada.</p>
+          </div>
+          <form class="res-form" (submit)="$event.preventDefault(); validateCode()">
+            <div class="res-field">
+              <label for="res-code">Código de reserva</label>
+              <input id="res-code" name="code" [value]="code" (input)="onCode($any($event.target).value)"
+                     placeholder="Ej. K7M2QX" autocomplete="off" [class.invalid]="resError()"
+                     [attr.aria-invalid]="resError() ? 'true' : null" [attr.aria-describedby]="resError() ? 'res-error' : null" />
+            </div>
+            <button type="submit" class="btn-main res-btn">Validar código</button>
+          </form>
+          @if (resError()) {
+            <p id="res-error" class="res-error" role="alert">No encontramos ninguna reserva con ese código. Revísalo o elige una mesa libre.</p>
+          }
+          @if (reservation(); as r) {
+            <div class="res-ok" role="status">
+              <strong>Reserva confirmada · Mesa M{{ r.number }}</strong>
+              <span>{{ capLabel(r) }}</span>
+              <span class="res-hint">Te la marcamos en el plano ↓</span>
+            </div>
+          }
+        </div>
+      }
+
+      @if (mode() === 'elegir' && origin() !== 'mia') {
+        <div class="filter">
+          <div class="chips" role="group" aria-label="Filtrar por número de personas">
+            <span class="chips-label">Personas</span>
+            @for (chip of chips; track chip.value) {
+              <button type="button" class="chip" [attr.aria-pressed]="people() === chip.value" (click)="pickPeople(chip.value)">{{ chip.label }}</button>
+            }
+          </div>
+          <span class="free-label" role="status">{{ freeLabel() }}</span>
+        </div>
+      }
+
+      <div class="legend">
+        <span><i class="key key-libre"></i>Libre</span>
+        <span><i class="key key-reservada"></i>Reservada</span>
+        <span><i class="key key-ocupada"></i>Ocupada</span>
+        <span><i class="key key-mine"></i>Tu mesa</span>
+      </div>
+
+      <div class="plan">
+        <div class="plan-head">
+          <h3>Mesas del restaurante</h3>
+          <span class="plan-summary">{{ summary() }}</span>
+        </div>
+        @if (loadingTables()) {
+          <div class="spinner" role="status" aria-label="Cargando mesas"></div>
+        } @else {
+          <div class="plan-grid">
+            @for (table of tables(); track table.id) {
+              <button type="button" class="table" [class]="'table look-' + look(table)" [class.dim]="isDimmed(table)"
+                      [disabled]="!isSelectable(table) && !isSelected(table)"
+                      [attr.aria-pressed]="isSelected(table)" [attr.aria-label]="ariaLabel(table)"
+                      (click)="pickTable(table)">
+                <span class="seats" aria-hidden="true">@for (s of topSeats(table); track s) {<span class="seat"></span>}</span>
+                <span class="surface" aria-hidden="true" [style.width.px]="width(table)">
+                  <span class="short">M{{ table.number }}</span>
+                  <span class="cap">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>{{ table.capacity }}
+                  </span>
+                </span>
+                <span class="seats" aria-hidden="true">@for (s of bottomSeats(table); track s) {<span class="seat"></span>}</span>
+                <span class="state" aria-hidden="true">{{ stateLabel(table) }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <aside class="aside">
+      <h2>Tu mesa</h2>
+      @if (selected(); as sel) {
+        <div class="sel">
+          <div class="sel-head">
+            <span class="sel-badge">M{{ sel.number }}</span>
+            <div class="sel-title">
+              <strong>Mesa M{{ sel.number }}</strong>
+              <span>{{ capLabel(sel) }}</span>
+            </div>
+          </div>
+          <dl class="sel-data">
+            <div><dt>Capacidad</dt><dd>{{ capLabel(sel) }}</dd></div>
+            <div><dt>Origen</dt><dd>{{ originLabel() }}</dd></div>
+          </dl>
+          <button type="button" class="btn-main" [disabled]="loading()" (click)="continueToMenu()">Continuar a la carta</button>
+          @if (origin() !== 'mia') {
+            <button type="button" class="btn-ghost" (click)="clearSelection()">Cambiar de mesa</button>
+          }
+        </div>
+      } @else {
+        <div class="sel">
+          <div class="empty-hint">{{ emptyHint() }}</div>
+          <button type="button" class="btn-main" disabled>Continuar a la carta</button>
+        </div>
+      }
+    </aside>
+  </div>
+</div>

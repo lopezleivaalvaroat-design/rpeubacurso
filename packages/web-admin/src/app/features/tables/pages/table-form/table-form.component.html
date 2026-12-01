@@ -1,0 +1,51 @@
+<div class="fade-in">
+  <div class="page-header">
+    <div class="header-back">
+      <a [routerLink]="listUrl" class="back-link" aria-label="Volver al listado de mesas">
+        <lucide-icon name="chevron-left" [size]="18" aria-hidden="true"></lucide-icon>
+      </a>
+      <h1 id="form-title">{{ pageTitle }}</h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div #errorAlert class="alert-error" role="alert" tabindex="-1">{{ error() }}</div>
+  }
+
+  <form (ngSubmit)="onSubmit()" class="card form-card" aria-labelledby="form-title" novalidate>
+    <p class="required-note">Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="number">Número de mesa <span aria-hidden="true">*</span></label>
+        <input #numberInput id="number" name="number" type="number" min="1" step="1" class="form-control"
+               [(ngModel)]="form.number" aria-required="true"
+               [attr.aria-invalid]="submitted() && numberInvalid ? 'true' : null"
+               [attr.aria-describedby]="submitted() && numberInvalid ? 'number-error' : null" />
+        @if (submitted() && numberInvalid) {
+          <p id="number-error" class="field-error">Introduce un número de mesa entero mayor que 0.</p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="capacity">Capacidad (personas) <span aria-hidden="true">*</span></label>
+        <input #capacityInput id="capacity" name="capacity" type="number" min="1" step="1" class="form-control"
+               [(ngModel)]="form.capacity" aria-required="true"
+               [attr.aria-invalid]="submitted() && capacityInvalid ? 'true' : null"
+               [attr.aria-describedby]="submitted() && capacityInvalid ? 'capacity-error' : null" />
+        @if (submitted() && capacityInvalid) {
+          <p id="capacity-error" class="field-error">Introduce una capacidad entera mayor que 0.</p>
+        }
+      </div>
+
+      <div class="form-group form-full">
+        <label for="description">Descripción (opcional)</label>
+        <input id="description" name="description" type="text" class="form-control" [(ngModel)]="form.description" placeholder="Terraza, junto a la ventana..." />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a [routerLink]="listUrl" class="btn btn-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">{{ loading() ? 'Guardando...' : 'Guardar' }}</button>
+    </div>
+  </form>
+</div>

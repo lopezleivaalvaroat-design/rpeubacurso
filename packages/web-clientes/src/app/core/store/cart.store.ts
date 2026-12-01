@@ -21,6 +21,22 @@ export interface CartItem {
 export class CartStore {
   private readonly _items = signal<CartItem[]>([])
   private readonly _restaurantId = signal<string | null>(null)
+  private readonly _tableId = signal<string | null>(null)
+  private readonly _tableNumber = signal<number | null>(null)
+  private readonly _tableRestaurantId = signal<string | null>(null)
+
+  readonly tableId = this._tableId.asReadonly()
+  readonly tableNumber = this._tableNumber.asReadonly()
+
+  setTable(restaurantId: string, tableId: string, tableNumber: number): void {
+    this._tableRestaurantId.set(restaurantId)
+    this._tableId.set(tableId)
+    this._tableNumber.set(tableNumber)
+  }
+
+  hasTableFor(restaurantId: string): boolean {
+    return this._tableId() !== null && this._tableRestaurantId() === restaurantId
+  }
 
   readonly items = this._items.asReadonly()
   readonly restaurantId = this._restaurantId.asReadonly()
@@ -77,5 +93,8 @@ export class CartStore {
   clear(): void {
     this._items.set([])
     this._restaurantId.set(null)
+    this._tableId.set(null)
+    this._tableNumber.set(null)
+    this._tableRestaurantId.set(null)
   }
 }

@@ -1,0 +1,63 @@
+<div class="fade-in">
+  <div class="page-header">
+    <h1>Mesas</h1>
+    <a [routerLink]="['new']" class="btn btn-primary">
+      <lucide-icon name="plus" [size]="16" aria-hidden="true"></lucide-icon>
+      Nueva mesa
+    </a>
+  </div>
+
+  @if (store.error()) {
+    <div class="alert-error" role="alert">{{ store.error() }}</div>
+  }
+
+  @if (store.loading()) {
+    <div class="spinner" role="status" aria-label="Cargando mesas"></div>
+  } @else if (store.tables().length === 0 && !store.error()) {
+    <div class="empty-state card">
+      <lucide-icon name="armchair" [size]="40" aria-hidden="true"></lucide-icon>
+      <p>No hay mesas en este restaurante</p>
+    </div>
+  } @else {
+    <div class="card table-container">
+      <table>
+        <caption class="sr-only">Mesas del restaurante</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nº</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Capacidad</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Código de reserva</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of store.tables(); track t.id) {
+            <tr>
+              <td>{{ t.number }}</td>
+              <td>{{ t.description || '—' }}</td>
+              <td>{{ t.capacity }} personas</td>
+              <td>
+                <select class="form-control" [attr.aria-label]="'Estado de la mesa ' + t.number" [value]="t.status"
+                        (change)="onStatusChange(t.id, $any($event.target).value)">
+                  @for (s of statuses; track s) {
+                    <option [value]="s" [selected]="s === t.status">{{ s }}</option>
+                  }
+                </select>
+              </td>
+              <td>{{ t.reservationCode || '—' }}</td>
+              <td>
+                <div class="actions">
+                  <a [routerLink]="[t.id, 'edit']" class="btn btn-secondary btn-sm" [attr.aria-label]="'Editar mesa ' + t.number">
+                    <lucide-icon name="edit" [size]="14" aria-hidden="true"></lucide-icon>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
